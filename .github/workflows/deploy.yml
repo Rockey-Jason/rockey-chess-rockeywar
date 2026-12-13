@@ -30,24 +30,17 @@ jobs:
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Verify website
+      - name: Verify engine syntax and rule regression suite
         run: |
-          echo "Checking website..."
+          node --check src/engine.js
+          node --check src/ai-worker.js
+          node test-engine.mjs
 
-          if [ ! -f "index.html" ]; then
-            echo "ERROR: index.html not found"
-            exit 1
-          fi
-
-          echo "index.html found"
-
-          if [ -d "src" ]; then
-            echo "src/ found"
-          fi
-
-          if [ -d "assets" ]; then
-            echo "assets/ found"
-          fi
+      - name: Verify publishable website files
+        run: |
+          test -s index.html
+          test -d src
+          test -d assets
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

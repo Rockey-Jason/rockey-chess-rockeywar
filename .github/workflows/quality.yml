@@ -1,0 +1,32 @@
+name: Dori War Quality Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check engine and AI worker syntax
+        run: |
+          node --check src/engine.js
+          node --check src/ai-worker.js
+      - name: Run complete Dori War rules regression suite
+        run: node test-engine.mjs
+      - name: Verify static site entry and required directories
+        run: |
+          test -s index.html
+          test -d src
+          test -d assets
