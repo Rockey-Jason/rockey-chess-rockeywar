@@ -1,0 +1,12 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
+const engine=readFileSync(new URL("../src/engine.js",import.meta.url),"utf8");
+assert.ok(html.includes("canvas.dori-3d-unit"),"Dori's custom 3D canvas is missing");
+assert.ok(html.includes("drawTo2D(modelContext,'dori'"),"Dori unit must use the shared premium 3D model");
+assert.ok(html.includes("flipX:p.team==='black'"),"The opposite army must face the opposite direction");
+assert.ok(html.includes("dori-3d-sprite-renderer.js?v=2"),"Shared 3D renderer must be loaded");
+assert.ok(html.includes("keeping original unit glyph"),"A safe unit-glyph fallback must remain");
+assert.ok(html.includes("const cells=Array.from({length:144}"),"The persistent 144-cell board must remain");
+assert.ok(engine.includes("DORI:'dori'"),"The existing Dori unit type must remain unchanged");
+console.log("DORI WAR 3D VISUAL CONTRACT PASSED");

@@ -123,6 +123,10 @@ body:after{content:"";position:fixed;inset:-20%;pointer-events:none;opacity:.22;
 @media(max-width:760px){.app{padding:10px}.topbar{padding:10px 11px}.crest{width:42px;height:42px}.board-shell{padding:6px}.piece{box-shadow:inset 0 1px rgba(255,255,255,.25),0 7px 10px rgba(0,0,0,.30)}.piece.action-moving{filter:drop-shadow(0 0 12px rgba(102,220,255,.24)) drop-shadow(0 8px 8px rgba(0,0,0,.4))}}
 @media(prefers-reduced-motion:reduce){body:after,.topbar:before,.status,.sq.selected,.modal:before{animation:none!important}.board-shell,.topbar,.selection-hud,.modal{animation:none!important}.piece,.sq,.btn,.panel{transition:none!important}}
 
+.piece canvas.dori-3d-unit{display:block;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 5px 5px rgba(0,0,0,.35))}
+.piece:has(canvas.dori-3d-unit){background:none!important;border:0!important;border-radius:0!important;filter:none}
+.piece.white:has(canvas.dori-3d-unit),.piece.black:has(canvas.dori-3d-unit){background:none!important}
+@media(max-width:700px){.piece canvas.dori-3d-unit{width:108%;height:108%}}
 </style>
 </head>
 <body>
@@ -240,7 +244,23 @@ function renderBoard(){
       ref.piece.dataset.id=p.id;
       // Do not replace animation classes while an action animation is active.
       if(!ref.piece.classList.contains('action-moving')&&!ref.piece.classList.contains('dragging-real'))ref.piece.className=`piece ${p.team}`;
-      ref.piece.textContent=S[p.type];
+      if(p.type==='dori'&&window.Dori3D?.drawTo2D){
+        let modelCanvas=ref.piece.querySelector('canvas.dori-3d-unit');
+        if(!modelCanvas){
+          modelCanvas=document.createElement('canvas');
+          modelCanvas.className='dori-3d-unit';
+          modelCanvas.width=96;modelCanvas.height=96;
+          modelCanvas.setAttribute('aria-hidden','true');
+          ref.piece.replaceChildren(modelCanvas);
+        }
+        const modelContext=modelCanvas.getContext('2d');
+        const drawn=modelContext&&window.Dori3D.drawTo2D(modelContext,'dori',0,0,96,96,{time:performance.now()/1000,flipX:p.team==='black',lowQuality:true})===true;
+        if(!drawn)ref.piece.textContent=S[p.type];
+      }else{
+        const oldModel=ref.piece.querySelector('canvas.dori-3d-unit');
+        if(oldModel)ref.piece.replaceChildren();
+        ref.piece.textContent=S[p.type];
+      }
       ref.hp.textContent=p.hp;ref.bone.textContent='◆';
       ref.cell.setAttribute('aria-label',`${String.fromCharCode(65+c)}${12-r} ${N[p.type]} HP ${p.hp}`);
     }else{
@@ -507,6 +527,11 @@ for(const t of document.querySelectorAll('.tab'))t.onclick=()=>{document.querySe
 $('roster').innerHTML=Object.entries(SPECS).map(([k,v])=>`<div class="stat"><b>${S[k]} ${N[k]}</b><span>${v.hp} HP · ${v.count}개</span></div>`).join('');
 injectLiveUI();setRating(localRating);render();
 
+</script>
+<script type="module">
+import("https://rockey-jason.github.io/doldol-site/assets/js/dori-3d-sprite-renderer.js?v=2")
+  .then(()=>window.addEventListener("dori-3d-ready",()=>{try{render()}catch(error){console.warn("[DORI WAR] 3D Dori refresh skipped",error)}}))
+  .catch(error=>console.warn("[DORI WAR] 3D renderer unavailable; keeping original unit glyph.",error));
 </script>
 <script src="js/dori-sound.js?v=20261009-5"></script>
 </body></html>
