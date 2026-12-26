@@ -1,0 +1,28 @@
+name: Dori War 3D Visual Quality Gate
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, "feature/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Parse game engine and renderer scripts
+        run: |
+          node --check src/engine.js
+          node --check src/ai-worker.js
+          node --check scripts/validate-3d-visuals.mjs
+      - name: Run existing combat-engine regression tests
+        run: node test-engine.mjs
+      - name: Verify 3D model integration and fallback
+        run: node scripts/validate-3d-visuals.mjs
